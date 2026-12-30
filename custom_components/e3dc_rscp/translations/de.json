@@ -1,0 +1,390 @@
+{
+    "config": {
+        "abort": {
+            "already_configured": "Gerät ist bereits konfiguriert",
+            "reauth_successful": "Erneute Anmeldung war erfolgreich"
+        },
+        "error": {
+            "cannot_connect": "Verbindung fehlgeschlagen",
+            "invalid_auth": "Ungültige Anmeldedaten"
+        },
+        "step": {
+            "reauth_confirm": {
+                "data": {
+                    "host": "Host",
+                    "password": "Passwort",
+                    "rscpkey": "RSCP-Passwort",
+                    "username": "Benutzername"
+                },
+                "title": "E3DC-Zugangsdaten aktualisieren"
+            },
+            "user": {
+                "data": {
+                    "host": "Host",
+                    "password": "Passwort",
+                    "rscpkey": "RSCP-Passwort",
+                    "username": "Benutzername"
+                }
+            }
+        }
+    },
+    "entity": {
+        "binary_sensor": {
+            "system-additional-source-available": {
+                "name": "Externe Quelle"
+            },
+            "pset-limit-enabled": {
+                "name": "Betriebsbereich",
+                "state": {
+                    "off": "Automatisch",
+                    "on": "Manuell"
+                }
+            },
+            "manual-charge-active": {
+                "name": "Manuelle Speicherladung"
+            }
+        },
+        "sensor": {
+            "system-derate-percent": {
+                "name": "Leistungsreduktion ab (Prozent)"
+            },
+            "system-derate-power": {
+                "name": "Leistungsreduktion ab (Leistung)"
+            },
+            "system-battery-installed-capacity": {
+                "name": "Installierte Batteriekapazität"
+            },
+            "system-battery-installed-peak": {
+                "name": "Installierte PV-Leistung"
+            },
+            "system-ac-maxpower": {
+                "name": "Maximale AC-Leistung"
+            },
+            "system-battery-charge-max": {
+                "name": "Maximale Ladeleistung (System)"
+            },
+            "system-battery-discharge-max": {
+                "name": "Maximale Entladeleistung (System)"
+            },
+            "system-mac": {
+                "name": "MAC-Adresse"
+            },
+            "system-battery-discharge-minimum-default": {
+                "name": "Untere Lade-/Entladeschwelle (System)"
+            },
+            "autarky": {
+                "name": "Autarkie"
+            },
+            "battery-charge": {
+                "name": "Batterie (Laden)"
+            },
+            "battery-netchange": {
+                "name": "Batterieleistung"
+            },
+            "grid-consumption": {
+                "name": "Netzbezug"
+            },
+            "house-consumption": {
+                "name": "Hausverbrauch"
+            },
+            "wallbox-consumption": {
+                "name": "Wallbox-Bezug"
+            },
+            "grid-netchange": {
+                "name": "Netzleistung"
+            },
+            "battery-discharge": {
+                "name": "Batterie (Entladen)"
+            },
+            "grid-production": {
+                "name": "Netzeinspeisung"
+            },
+            "solar-production": {
+                "name": "Solarproduktion"
+            },
+            "pset-limit-charge": {
+                "name": "Maximale Ladeleistung"
+            },
+            "pset-limit-discharge": {
+                "name": "Maximale Entladeleistung"
+            },
+            "pset-limit-discharge-minimum": {
+                "name": "Untere Lade-/Entladeschwelle"
+            },
+            "selfconsumption": {
+                "name": "Eigenverbrauch"
+            },
+            "soc": {
+                "name": "Ladezustand"
+            },
+            "db-day-autarky": {
+                "name": "Autarkie – heute"
+            },
+            "db-day-battery-charge": {
+                "name": "Batterie (Laden) – heute"
+            },
+            "db-day-battery-discharge": {
+                "name": "Batterie (Entladen) – heute"
+            },
+            "db-day-grid-consumption": {
+                "name": "Netzbezug – heute"
+            },
+            "db-day-house-consumption": {
+                "name": "Hausverbrauch – heute"
+            },
+            "db-day-grid-production": {
+                "name": "Netzeinspeisung – heute"
+            },
+            "db-day-solar-production": {
+                "name": "Solarproduktion – heute"
+            },
+            "db-day-selfconsumption": {
+                "name": "Eigenverbrauch – heute"
+            },
+            "manual-charge-energy": {
+                "name": "Manuelle Speicherladung (Energiemenge)"
+            },
+            "undefined": {
+                "name": "Unbekannter Leistungsmesser"
+            },
+            "root-pm": {
+                "name": "Wurzelleistungsmesser"
+            },
+            "additional": {
+                "name": "Zusätzlicher Leistungsmesser"
+            },
+            "additional-production": {
+                "name": "Externe Produktion"
+            },
+            "additional-consumption": {
+                "name": "Externer Verbrauch"
+            },
+            "farm": {
+                "name": "Farm"
+            },
+            "unused": {
+                "name": "Nicht verwendeter Leistungsmesser"
+            },
+            "wallbox": {
+                "name": "Wallbox"
+            },
+            "farm-additional": {
+                "name": "Zusätzlicher Farm-Leistungsmesser"
+            },
+            "undefined-total": {
+                "name": "Unbekannter Leistungsmesser – gesamt"
+            },
+            "root-pm-total": {
+                "name": "Wurzelleistungsmesser – gesamt"
+            },
+            "additional-total": {
+                "name": "Zusätzlicher Leistungsmesser – gesamt"
+            },
+            "additional-production-total": {
+                "name": "Externe Produktion – gesamt"
+            },
+            "additional-consumption-total": {
+                "name": "Externer Verbrauch – gesamt"
+            },
+            "farm-total": {
+                "name": "Farm – gesamt"
+            },
+            "unused-total": {
+                "name": "Nicht verwendeter Leistungsmesser – gesamt"
+            },
+            "wallbox-total": {
+                "name": "Wallbox – gesamt"
+            },
+            "farm-additional-total": {
+                "name": "Zusätzlicher Farm-Leistungsmesser – gesamt"
+            },
+            "mypv-temperature": {
+                "name": "Ist-Temperatur"
+            },
+            "mypv-temperature-max": {
+                "name": "Max.-Temperatur"
+            },
+            "mypv-power": {
+                "name": "Leistung"
+            },
+            "mypv-status": {
+                "name": "Status",
+                "state": {
+                    "0": "Nicht verbunden",
+                    "1": "Abgeschaltet",
+                    "2": "Heizt",
+                    "3": "Standby",
+                    "4": "Boost",
+                    "5": "Erwärmt",
+                    "6": "Anti-Legionellen",
+                    "7": "Boost",
+                    "9": "Setup",
+                    "21": "Fehler"
+                }
+            },
+            "mypv-windows": {
+                "name": "Aktive Warmwassersicherstellungen"
+            }
+        },
+        "switch": {
+            "pset-weatherregulationenabled": {
+                "name": "SmartCharge Wetterprognose"
+            },
+            "pset-powersaving-enabled": {
+                "name": "SmartPower Energiesparen"
+            },
+            "mypv-enabled": {
+                "name": "Aktiviert"
+            }
+        },
+        "button": {
+            "mypv-boost-start": {
+                "name": "15-Min.-Boost starten"
+            },
+            "mypv-boost-stop": {
+                "name": "Boost beenden"
+            }
+        },
+        "select": {
+            "mypv-control-mode": {
+                "name": "Modus",
+                "state": {
+                    "feed_in": "Ansonsten einzuspeisende Leistung",
+                    "curtailed": "Ansonsten abzuregelnde Leistung",
+                    "no_surplus": "Keinen Überschuss verwenden"
+                }
+            }
+        }
+    },
+    "services": {
+        "clear_power_limits": {
+            "name": "Betriebsbereich auf „Automatisch“ stellen",
+            "description": "Hebt die manuell festgelegten Grenzen für die Lade- und Entladeleistung wieder auf (SmartPower).",
+            "fields": {
+                "device_id": {
+                    "name": "E3DC-Geräte-ID",
+                    "description": "Geräte-ID des Hauskraftwerks, zu finden in der YAML-Ansicht oder in der Adresse der Geräteseite."
+                }
+            }
+        },
+        "set_power_limits": {
+            "name": "Betriebsbereich manuell festlegen",
+            "description": "Begrenzt die maximale Lade- und Entladeleistung des Hauskraftwerks (SmartPower).",
+            "fields": {
+                "device_id": {
+                    "name": "E3DC-Geräte-ID",
+                    "description": "Geräte-ID des Hauskraftwerks, zu finden in der YAML-Ansicht oder in der Adresse der Geräteseite."
+                },
+                "max_charge": {
+                    "name": "Maximale Ladeleistung (W)",
+                    "description": "Höchste erlaubte Ladeleistung der Batterie in Watt."
+                },
+                "max_discharge": {
+                    "name": "Maximale Entladeleistung (W)",
+                    "description": "Höchste erlaubte Entladeleistung der Batterie in Watt."
+                }
+            }
+        },
+        "manual_charge": {
+            "name": "Manuelle Speicherladung steuern",
+            "description": "Startet oder beendet die manuelle Speicherladung. Eine Energiemenge von 0 beendet eine laufende Ladung. Nutzung auf eigene Gefahr: Zu beachten sind Umwandlungsverluste, Batterieverschleiß, gesetzliche Vorgaben und die Garantiebedingungen von E3DC. Der Aufruf ist nur alle paar Stunden möglich.",
+            "fields": {
+                "device_id": {
+                    "name": "E3DC-Geräte-ID",
+                    "description": "Geräte-ID des Hauskraftwerks, zu finden in der YAML-Ansicht oder in der Adresse der Geräteseite."
+                },
+                "charge_amount": {
+                    "name": "Energiemenge (Wh)",
+                    "description": "Zu ladende Energiemenge in Wh."
+                }
+            }
+        },
+        "mypv_boost": {
+            "name": "my-PV-Boost starten oder beenden",
+            "description": "Heizt für die angegebene Zeit mit voller Leistung, unabhängig vom Überschuss. Dabei kann Strom aus dem Netz bezogen werden. Die am Heizstab eingestellte Max.-Temperatur gilt weiterhin.",
+            "fields": {
+                "device_id": {
+                    "name": "my-PV-Geräte-ID",
+                    "description": "Geräte-ID des my-PV-Heizstabs, nicht die des Hauskraftwerks."
+                },
+                "duration": {
+                    "name": "Dauer (min)",
+                    "description": "Dauer des Boosts in Minuten, 0 beendet einen laufenden Boost."
+                }
+            }
+        },
+        "mypv_set_window": {
+            "name": "Warmwassersicherstellung ändern",
+            "description": "Ändert eine vorhandene Warmwassersicherstellung, also ein Zeitfenster, in dem das Hauskraftwerk eine Mindesttemperatur des Wassers sicherstellt. Nicht angegebene Einstellungen bleiben unverändert. Dabei kann Strom aus dem Netz bezogen werden.",
+            "fields": {
+                "device_id": {
+                    "name": "my-PV-Geräte-ID",
+                    "description": "Geräte-ID des my-PV-Heizstabs, nicht die des Hauskraftwerks."
+                },
+                "window": {
+                    "name": "Nummer",
+                    "description": "Nummer der Warmwassersicherstellung, siehe Attribute des Sensors „Aktive Warmwassersicherstellungen“."
+                },
+                "active": {
+                    "name": "Aktiv",
+                    "description": "Schaltet die Warmwassersicherstellung ein oder aus."
+                },
+                "weekdays": {
+                    "name": "Wochentage",
+                    "description": "Tage, an denen die Warmwassersicherstellung gilt."
+                },
+                "start": {
+                    "name": "Von",
+                    "description": "Beginn des Zeitfensters."
+                },
+                "stop": {
+                    "name": "Bis",
+                    "description": "Ende des Zeitfensters."
+                },
+                "temperature": {
+                    "name": "Temperatur (°C)",
+                    "description": "Mindesttemperatur des Wassers im Zeitfenster, 35 bis 65 °C."
+                }
+            }
+        },
+        "send_telegram": {
+            "name": "RSCP-Telegramm senden",
+            "description": "Sendet eine beliebige RSCP-Anfrage an das Hauskraftwerk und gibt die Antwort zurück. Nutzung auf eigene Gefahr: Telegramme können die Einstellungen des Hauskraftwerks ändern.",
+            "fields": {
+                "device_id": {
+                    "name": "E3DC-Geräte-ID",
+                    "description": "Geräte-ID des Hauskraftwerks, zu finden in der YAML-Ansicht oder in der Adresse der Geräteseite."
+                },
+                "tag": {
+                    "name": "RSCP-Tag",
+                    "description": "Name oder Nummer des RSCP-Tags, das angefragt wird."
+                },
+                "type": {
+                    "name": "Datentyp",
+                    "description": "RSCP-Datentyp des Werts, nur nötig, wenn er für dieses Tag nicht bekannt ist."
+                },
+                "value": {
+                    "name": "Wert",
+                    "description": "Wert, der mit dem Tag gesendet wird. Container brauchen eine Liste von Einträgen mit tag, type und value."
+                },
+                "allow_write": {
+                    "name": "Schreibzugriff erlauben",
+                    "description": "Nötig für alle Telegramme, die mehr als nur Daten lesen."
+                }
+            }
+        }
+    },
+    "selector": {
+        "weekdays": {
+            "options": {
+                "mon": "Montag",
+                "tue": "Dienstag",
+                "wed": "Mittwoch",
+                "thu": "Donnerstag",
+                "fri": "Freitag",
+                "sat": "Samstag",
+                "sun": "Sonntag"
+            }
+        }
+    }
+}
