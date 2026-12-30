@@ -19,7 +19,7 @@ control, use the manual installation method.
 
 1. Go to *Marketplace -> Integrations*
 1. Click the Triple-Dot menu on the top right and select *Custom Repositories*
-1. Set `https://github.com/sdoering/e3dc-S10.git` as repository name for
+1. Set `https://github.com/sdoe0/e3dc-S10.git` as repository name for
    the category *Integrations*
 1. Open the repository (it will be displayed by default), select *Download* and
    confirm it
