@@ -392,11 +392,14 @@ async def async_setup_entry(
         if powermeter_config["type"] == PowermeterType.PM_TYPE_ROOT.value:
             continue
 
+        # The key ends with the index of the powermeter, the translations do not know it
+        translation_key: str = powermeter_config["key"].rpartition("-")[0]
+
         energy_description = SensorEntityDescription(
             has_entity_name=True,
             name=powermeter_config["name"] + " - total",
             key=powermeter_config["key"] + "-total",
-            translation_key=powermeter_config["key"] + "-total",
+            translation_key=translation_key + "-total",
             icon="mdi:meter-electric",
             native_unit_of_measurement=UnitOfEnergy.WATT_HOUR,
             suggested_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR,
@@ -410,7 +413,7 @@ async def async_setup_entry(
             has_entity_name=True,
             name=powermeter_config["name"],
             key=powermeter_config["key"],
-            translation_key=powermeter_config["key"],
+            translation_key=translation_key,
             icon="mdi:meter-electric",
             native_unit_of_measurement=UnitOfPower.WATT,
             suggested_unit_of_measurement=UnitOfPower.KILO_WATT,

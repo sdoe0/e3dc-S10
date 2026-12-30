@@ -354,7 +354,7 @@ class E3DCCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         """Return the device info structure of a my-PV device."""
         return DeviceInfo(
             manufacturer="my-PV",
-            name="my-PV heater",
+            name="my-PV",
             identifiers={self.mypv_identifier(serial)},
             serial_number=serial,
             configuration_url=self.mypv_devices[serial].url,
