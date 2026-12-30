@@ -1,5 +1,5 @@
 {
-    "homeassistant": "2024.1.0",
-    "name": "E3DC Remote Storage Control Protocol (Git)",
+    "homeassistant": "2026.12.2",
+    "name": "E3DC RSCP - Extended",
     "render_readme": true
 }
