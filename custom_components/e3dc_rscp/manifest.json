@@ -1,20 +1,20 @@
 {
   "domain": "e3dc_rscp",
-  "name": "E3DC Remote Storage Control Protocol (Git)",
+  "name": "E3DC RSCP - Extended",
   "codeowners": [
-    "@torbennehmer"
+    "@sdoering"
   ],
   "config_flow": true,
   "dependencies": [],
-  "documentation": "https://github.com/torbennehmer/hacs-e3dc",
+  "documentation": "https://github.com/sdoe0/e3dc-S10",
   "homekit": {},
   "integration_type": "device",
   "iot_class": "cloud_polling",
-  "issue_tracker": "https://github.com/torbennehmer/hacs-e3dc/issues",
+  "issue_tracker": "https://github.com/sdoe0/e3dc-S10/issues",
   "requirements": [
     "pye3dc==0.9.3"
   ],
   "ssdp": [],
-  "version": "3.6.3-beta.1",
+  "version": "1.1.0",
   "zeroconf": []
 }
