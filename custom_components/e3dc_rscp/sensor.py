@@ -20,6 +20,7 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN
 from .coordinator import E3DCCoordinator
+from .mypv_entity import SENSORS as MYPV_SENSORS, MyPvSensor, async_add_mypv_entities
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -420,6 +421,14 @@ async def async_setup_entry(
         entities.append(E3DCSensor(coordinator, power_description, entry.unique_id))
 
     async_add_entities(entities)
+    async_add_mypv_entities(
+        entry,
+        coordinator,
+        async_add_entities,
+        lambda coordinator, serial: [
+            MyPvSensor(coordinator, serial, description) for description in MYPV_SENSORS
+        ],
+    )
 
 
 class E3DCSensor(CoordinatorEntity, SensorEntity):

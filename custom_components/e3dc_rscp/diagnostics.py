@@ -17,6 +17,7 @@ from homeassistant.core import HomeAssistant
 from .const import DOMAIN
 from .coordinator import E3DCCoordinator
 from .e3dc_proxy import E3DCProxy
+from .rscp_item import RscpItem
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -29,8 +30,17 @@ async def async_get_config_entry_diagnostics(
     """Return diagnostics for our config entry."""
 
     dumper: _DiagnosticsDumper = _DiagnosticsDumper(hass, entry)
-    dumper.create_dump()
+    await hass.async_add_executor_job(dumper.create_dump)
     return dumper.get_dump()
+
+
+def _redact_mypv(item: dict[str, Any]) -> dict[str, Any]:
+    """Redact serial numbers and IP addresses of my-PV devices."""
+    if item["tag"] in ("MYPV_DEVICE_SERIAL", "MYPV_DEVICE_IP"):
+        return {**item, "value": "<redacted>"}
+    if isinstance(item["value"], list):
+        return {**item, "value": [_redact_mypv(child) for child in item["value"]]}
+    return item
 
 
 class _DiagnosticsDumper:
@@ -53,7 +63,8 @@ class _DiagnosticsDumper:
 
     def create_dump(self):
         """Create the dump data and redact pricate data, central call-in point."""
-        self._collect_data()
+        with self.proxy.lock:
+            self._collect_data()
         self._redact_private_information(self.result)
 
     def get_dump(self) -> dict[str, Any]:
@@ -84,6 +95,13 @@ class _DiagnosticsDumper:
             "EMS_REQ_GET_MANUAL_CHARGE": self._query_data_for_dump(
                 lambda: self.e3dc.sendRequestTag(
                     RscpTag.EMS_REQ_GET_MANUAL_CHARGE, keepAlive=True
+                )
+            ),
+            "MYPV_REQ_LIST_DEVICES": self._query_data_for_dump(
+                lambda: _redact_mypv(
+                    self.proxy.send_telegram(
+                        RscpItem(RscpTag.MYPV_REQ_LIST_DEVICES.value)
+                    ).as_dict()
                 )
             ),
             "DB_REQ_HISTORY_DATA_DAY": self._query_data_for_dump(
