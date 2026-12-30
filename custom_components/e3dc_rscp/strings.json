@@ -193,6 +193,21 @@
       },
       "farm-additional-total": {
         "name": "Farm additional powermeter - total"
+      },
+      "mypv-temperature": {
+        "name": "Water temperature"
+      },
+      "mypv-temperature-max": {
+        "name": "Maximum temperature"
+      },
+      "mypv-power": {
+        "name": "Power"
+      },
+      "mypv-status": {
+        "name": "Status"
+      },
+      "mypv-windows": {
+        "name": "Active time windows"
       }
     },
     "switch": {
@@ -201,6 +216,27 @@
       },
       "pset-powersaving-enabled": {
         "name": "SmartPower powersaving"
+      },
+      "mypv-enabled": {
+        "name": "Control by E3DC"
+      }
+    },
+    "button": {
+      "mypv-boost-start": {
+        "name": "Boost 15 minutes"
+      },
+      "mypv-boost-stop": {
+        "name": "Stop boost"
+      }
+    },
+    "select": {
+      "mypv-control-mode": {
+        "name": "Surplus mode",
+        "state": {
+          "0": "Mode 0",
+          "1": "Mode 1",
+          "2": "Mode 2"
+        }
       }
     }
   },
@@ -245,6 +281,93 @@
           "name": "Charge amount (Wh)",
           "description": "Amount to charge in Wh."
         }
+      }
+    },
+    "mypv_boost": {
+      "name": "Boost my-PV heater",
+      "description": "Heats with full power for the given time, no matter whether there is surplus. This may draw power from the grid. The maximum temperature set on the device still applies.",
+      "fields": {
+        "device_id": {
+          "name": "my-PV Device ID",
+          "description": "Device ID of the my-PV device, not the one of the E3DC."
+        },
+        "duration": {
+          "name": "Duration (min)",
+          "description": "Duration of the boost in minutes, zero stops a running boost."
+        }
+      }
+    },
+    "mypv_set_window": {
+      "name": "Change my-PV time window",
+      "description": "Changes an existing time window in which the E3DC guarantees a minimum water temperature. Settings which are not specified remain unchanged. This may draw power from the grid.",
+      "fields": {
+        "device_id": {
+          "name": "my-PV Device ID",
+          "description": "Device ID of the my-PV device, not the one of the E3DC."
+        },
+        "window": {
+          "name": "Window",
+          "description": "Number of the time window, see the attributes of the sensor for active time windows."
+        },
+        "active": {
+          "name": "Active",
+          "description": "Whether the time window is active."
+        },
+        "weekdays": {
+          "name": "Weekdays",
+          "description": "Days on which the time window applies."
+        },
+        "start": {
+          "name": "Start",
+          "description": "Begin of the time window."
+        },
+        "stop": {
+          "name": "Stop",
+          "description": "End of the time window."
+        },
+        "temperature": {
+          "name": "Temperature (°C)",
+          "description": "Minimum water temperature during the time window."
+        }
+      }
+    },
+    "send_telegram": {
+      "name": "Send RSCP telegram",
+      "description": "Sends any RSCP request to the E3DC and returns the answer. Use this feature at your own risk, telegrams can change the settings of your E3DC.",
+      "fields": {
+        "device_id": {
+          "name": "E3DC Device ID",
+          "description": "E3DC Device ID, take it either from the YAML-Mode on the website of out of the URL of the device configuration page."
+        },
+        "tag": {
+          "name": "Tag",
+          "description": "Name or number of the RSCP tag to request."
+        },
+        "type": {
+          "name": "Data type",
+          "description": "RSCP data type of the value, only necessary if it is not known for this tag."
+        },
+        "value": {
+          "name": "Value",
+          "description": "Value to send along with the tag. Containers need a list of entries with tag, type and value."
+        },
+        "allow_write": {
+          "name": "Allow write access",
+          "description": "Needs to be set for all telegrams which do more than reading data."
+        }
+      }
+    }
+  },
+  "selector": {
+    "weekdays": {
+      "options": {
+        "mon": "Monday",
+        "tue": "Tuesday",
+        "wed": "Wednesday",
+        "thu": "Thursday",
+        "fri": "Friday",
+        "sat": "Saturday",
+        "sun": "Sunday"
       }
     }
   }

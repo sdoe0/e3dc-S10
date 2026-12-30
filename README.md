@@ -208,6 +208,66 @@ example in windy winter nights/days.
 
 To stress this once more: Use this feature at your own risk.
 
+### Send RSCP telegram
+
+The service `send_telegram` sends any RSCP request and returns the answer. It gives
+access to all tags for which there are no entities. You can try it in the developer
+tools:
+
+```yaml
+service: e3dc_rscp.send_telegram
+data:
+  device_id: 64d3b74a1bcf319288844ff9e93e4010
+  tag: BAT_REQ_DATA
+  value:
+    - tag: BAT_INDEX
+      value: 0
+    - tag: BAT_REQ_RSOC
+```
+
+- Tags can be given by name or by number. The names are listed in [pye3dc](https://github.com/fsantini/python-e3dc/blob/v0.9.3/e3dc/_rscpTags.py)
+  and, for newer ones, in [rscp_tags.py](custom_components/e3dc_rscp/rscp_tags.py).
+- The data type is looked up. If it is not known, you have to specify `type`, for
+  example `UChar8`, `Int32`, `Float32`, `Bool` or `CString`.
+- Everything that does not look like a mere query is rejected unless you set
+  `allow_write: true`. This check is based on the name of the tags, so it protects
+  against mistakes but gives no guarantee.
+- Tags of the namespace `RSCP` are always rejected. One of them deletes the RSCP
+  password of the E3DC.
+
+Use this feature at your own risk, a wrong telegram can change the settings of your E3DC.
+
+## my-PV heater
+
+If your E3DC controls an AC ELWA or AC THOR from my-PV, each of them shows up as a
+device named *my-PV heater*. The integration only talks to the E3DC, never to the heater
+itself. Therefore, it has to be set up on the display of the E3DC first
+(*Smart-Funktionen -> Smart Home -> my-PV*).
+
+| Entity | Description |
+| --- | --- |
+| Water temperature, Power, Maximum temperature, Status | Values reported by the heater. The maximum temperature can only be changed on the heater itself. |
+| Control by E3DC (switch) | Turns the control by the E3DC on or off (*Aktiviert*). |
+| Surplus mode (select) | Which surplus is used for heating, see below. |
+| Boost 15 minutes, Stop boost (buttons) | Heats with full power, regardless of the surplus (*Warmwasser-Boost*). |
+| Active time windows | Number of active time windows of the *Warmwasser-Sicherstellung*, all windows are listed in its attributes. |
+
+The service `mypv_boost` starts a boost of up to 240 minutes, a duration of zero stops
+it. `mypv_set_window` changes one of the existing time windows. Both the boost and the
+time windows may draw power from the grid or the battery.
+
+**Please note:**
+
+- E3DC does not document which number stands for which surplus mode. The display offers
+  *ansonsten einzuspeisende Leistung*, *ansonsten abzuregelnde Leistung* and *keinen
+  Überschuss verwenden*. Select them on the display one after another and watch the
+  entity to find out which number belongs to which mode.
+- Writing settings (switch, surplus mode and time windows) uses the undocumented
+  telegram `MYPV_REQ_WRITE_DEVICES`. The integration reads all settings, changes the
+  desired one, writes them back and checks the result afterwards. You get an error
+  message if the E3DC did not take over the change. Check the settings on the display
+  after your first change.
+
 ## Upstream source
 
 The extension is based on [Python E3DC

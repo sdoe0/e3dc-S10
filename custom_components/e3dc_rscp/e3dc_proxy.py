@@ -1,12 +1,17 @@
 """Diagnostics support for E3DC RSCP."""
 from __future__ import annotations
 
+from collections.abc import Callable
+from copy import copy
 from functools import wraps
 import logging
+from threading import RLock
 from typing import Any
 
 from e3dc import E3DC, SendError, NotAvailableError, RSCPKeyError, AuthenticationError
-from e3dc._rscpLib import rscpFindTag
+from e3dc._e3dc_rscp_local import BUFFER_SIZE, E3DC_RSCP_local
+from e3dc._RSCPEncryptDecrypt import BLOCK_SIZE
+from e3dc._rscpLib import rscpFindTag, rscpFrame, rscpFrameDecode
 from e3dc._rscpTags import RscpTag, RscpType, PowermeterType
 
 from homeassistant.config_entries import ConfigEntry
@@ -15,6 +20,8 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed, HomeAssistantError
 
 from .const import CONF_RSCPKEY
+from .mypv import MyPvDevice, boost_request, parse_devices, write_request
+from .rscp_item import RscpItem, RscpRequestError, frame_size
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -26,7 +33,9 @@ def e3dc_call(func):
     def wrapper_handle_e3dc_ex(*args, **kwargs) -> Any:
         """Send a call to E3DC asynchronusly and do general exception handling."""
         try:
-            return func(*args, **kwargs)
+            # All calls share a single encrypted connection, they must not overlap.
+            with args[0].lock:
+                return func(*args, **kwargs)
         except NotAvailableError as ex:
             _LOGGER.debug("E3DC is unavailable: %s", ex, exc_info=True)
             raise HomeAssistantError(
@@ -45,6 +54,9 @@ def e3dc_call(func):
             raise ConfigEntryAuthFailed(
                 "Encryption Error with E3DC, key invalid"
             ) from ex
+        except RscpRequestError as ex:
+            _LOGGER.debug("E3DC rejected a request: %s", ex, exc_info=True)
+            raise HomeAssistantError(f"E3DC rejected the request, {ex}") from ex
         except (HomeAssistantError, ConfigEntryAuthFailed):
             raise
         except Exception as ex:
@@ -72,6 +84,7 @@ class E3DCProxy:
         self._hass = _hass
         self._config = _config
         self.e3dc_config = {}
+        self.lock = RLock()
 
         if isinstance(_config, ConfigEntry):
             self._host = self._config.data.get(CONF_HOST)
@@ -269,3 +282,92 @@ class E3DCProxy:
         # value.
         # TODO: Find a way to deal with the weather regulation api
         self.e3dc.set_weather_regulated_charge(enabled, True)
+
+    @e3dc_call
+    def send_telegram(self, request: RscpItem) -> RscpItem:
+        """Send any RSCP request and return the answer."""
+        return self._transfer(request)
+
+    @e3dc_call
+    def get_mypv_devices(self) -> dict[str, MyPvDevice]:
+        """Load the my-PV devices controlled by the E3DC, indexed by serial number."""
+        request = RscpItem(RscpTag.MYPV_REQ_LIST_DEVICES.value)
+        return parse_devices(self._transfer(request, retries=1))
+
+    @e3dc_call
+    def change_mypv_device(
+        self, serial: str, change: Callable[[MyPvDevice], MyPvDevice]
+    ) -> None:
+        """Change the settings of a my-PV device."""
+        devices = self.get_mypv_devices()
+        if serial not in devices:
+            raise HomeAssistantError("The E3DC does not report this my-PV device")
+        try:
+            devices[serial] = change(devices[serial])
+        except ValueError as ex:
+            raise HomeAssistantError(f"Cannot change my-PV device: {ex}") from ex
+
+        # Always send all devices, it is unknown what happens to omitted ones.
+        try:
+            answer = self._transfer(write_request(devices.values()))
+        except RscpRequestError as ex:
+            _LOGGER.debug("Writing my-PV devices again without measurements: %s", ex)
+            answer = self._transfer(
+                write_request(devices.values(), with_measurements=False)
+            )
+        _LOGGER.debug("Answer after writing my-PV devices: %s", answer.as_dict())
+
+    @e3dc_call
+    def boost_mypv_device(self, serial: str, seconds: int) -> None:
+        """Heat with full power for the given time, zero will stop the boost."""
+        answer = self._transfer(boost_request(serial, seconds))
+        _LOGGER.debug("Answer to my-PV boost request: %s", answer.as_dict())
+
+    def _transfer(self, request: RscpItem, retries: int = 0) -> RscpItem:
+        """Exchange a telegram using the connection of pye3dc.
+
+        In contrast to pye3dc, unknown tags are accepted and an error reported by the
+        E3DC neither closes the connection nor is it mistaken for a failed login.
+        Requests which are not idempotent must not be repeated, so this is opt-in.
+        """
+        if not self.e3dc.rscp.isConnected():
+            # Any query makes pye3dc connect and log in.
+            self.e3dc.sendRequestTag(RscpTag.INFO_REQ_UTC_TIME, keepAlive=True)
+
+        rscp: E3DC_RSCP_local = self.e3dc.rscp
+        try:
+            rscp.socket.sendall(rscp.encdec.encrypt(rscpFrame(request.encode())))
+            answer = RscpItem.decode(_receive_frame(rscp))
+        except OSError as ex:
+            rscp.disconnect()
+            if retries > 0:
+                return self._transfer(request, retries - 1)
+            raise SendError(f"Connection lost: {ex}") from ex
+        except Exception:
+            rscp.disconnect()
+            raise
+
+        if answer.error:
+            raise RscpRequestError(answer.tag, answer.error)
+        return answer
+
+
+def _receive_frame(rscp: E3DC_RSCP_local) -> bytes:
+    """Receive a complete frame, which may arrive in several parts."""
+    encrypted = b""
+    while True:
+        part = rscp.socket.recv(BUFFER_SIZE)
+        if not part:
+            raise ConnectionError("closed by E3DC")
+        encrypted += part
+        if len(encrypted) % BLOCK_SIZE != 0:
+            continue
+
+        # Decrypting alters the state of the cipher, so keep it only once the frame is
+        # complete. pye3dc strips trailing zeros, although they may belong to the frame.
+        cipher = copy(rscp.encdec)
+        plain = cipher.decrypt(encrypted).ljust(len(encrypted), b"\0")
+        size = frame_size(plain)
+        if size is not None and size <= len(plain):
+            rscp.encdec = cipher
+            return rscpFrameDecode(plain[:size])[0]

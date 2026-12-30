@@ -1,5 +1,7 @@
 """Coordinator for E3DC integration."""
 
+import asyncio
+from collections.abc import Callable
 from datetime import timedelta, datetime
 import logging
 from time import time
@@ -19,9 +21,12 @@ from homeassistant.components.sensor import SensorStateClass
 
 from .const import DOMAIN
 from .e3dc_proxy import E3DCProxy
+from .mypv import MyPvDevice
+from .rscp_item import RscpItem
 
 _LOGGER = logging.getLogger(__name__)
 _STAT_REFRESH_INTERVAL = 60
+_MYPV_SEARCH_INTERVAL = 300
 
 
 class E3DCCoordinator(DataUpdateCoordinator[dict[str, Any]]):
@@ -39,6 +44,9 @@ class E3DCCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         assert isinstance(config_entry.unique_id, str)
         self.uid: str = config_entry.unique_id
         self.proxy = E3DCProxy(hass, config_entry)
+        self.mypv_devices: dict[str, MyPvDevice] = {}
+        self._mypv_found: bool = False
+        self._next_mypv_search: float = 0
 
         super().__init__(
             hass, _LOGGER, name=DOMAIN, update_interval=timedelta(seconds=10)
@@ -158,6 +166,12 @@ class E3DCCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         _LOGGER.debug("Polling additional powermeters")
         await self._load_and_process_powermeters_data()
 
+        # Systems without my-PV devices are only checked from time to time.
+        if self._mypv_found or self._next_mypv_search < time():
+            _LOGGER.debug("Polling my-PV devices")
+            await self._load_and_process_mypv()
+            self._next_mypv_search = time() + _MYPV_SEARCH_INTERVAL
+
         # Only poll power statstics once per minute. E3DC updates it only once per 15
         # minutes anyway, this should be a good compromise to get the metrics shortly
         # before the end of the day.
@@ -257,6 +271,22 @@ class E3DCCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         for key, value in request_data.items():
             self._mydata[key] = value
 
+    async def _load_and_process_mypv(self) -> None:
+        """Load the my-PV devices, their entities are unavailable if this fails."""
+        try:
+            devices = await self.hass.async_add_executor_job(
+                self.proxy.get_mypv_devices
+            )
+        except HomeAssistantError as ex:
+            if self.mypv_devices:
+                _LOGGER.warning("Failed to load my-PV devices: %s", ex)
+            else:
+                _LOGGER.debug("No my-PV devices available: %s", ex)
+            devices = {}
+
+        self.mypv_devices = devices
+        self._mypv_found = self._mypv_found or bool(devices)
+
     async def _load_timezone_settings(self):
         """Load the current timezone offset from the E3DC, using its local timezone data.
 
@@ -314,6 +344,20 @@ class E3DCCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             identifiers={(DOMAIN, self.uid)},
             sw_version=self._sw_version,
             configuration_url="https://s10.e3dc.com/",
+        )
+
+    def mypv_identifier(self, serial: str) -> tuple[str, str]:
+        """Return the identifier of a my-PV device in the device registry."""
+        return (DOMAIN, f"{self.uid}_mypv_{serial}")
+
+    def mypv_device_info(self, serial: str) -> DeviceInfo:
+        """Return the device info structure of a my-PV device."""
+        return DeviceInfo(
+            manufacturer="my-PV",
+            name="my-PV heater",
+            identifiers={self.mypv_identifier(serial)},
+            serial_number=serial,
+            configuration_url=self.mypv_devices[serial].url,
         )
 
     async def async_set_weather_regulated_charge(self, enabled: bool) -> bool:
@@ -416,3 +460,44 @@ class E3DCCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         )
 
         _LOGGER.debug("Manual charging start command has been sent.")
+
+    async def async_change_mypv_device(
+        self, serial: str, change: Callable[[MyPvDevice], MyPvDevice]
+    ) -> None:
+        """Change settings of a my-PV device and check whether the E3DC took them over."""
+        _LOGGER.debug("Changing the settings of a my-PV device")
+
+        await self.hass.async_add_executor_job(
+            self.proxy.change_mypv_device, serial, change
+        )
+
+        # The meaning of the answer is not documented, so compare the actual settings.
+        # Applying the change again makes no difference once it is in effect.
+        for _ in range(5):
+            await self._load_and_process_mypv()
+            self.async_update_listeners()
+            device: MyPvDevice | None = self.mypv_devices.get(serial)
+            if device and change(device).item.as_dict() == device.item.as_dict():
+                _LOGGER.debug("Successfully changed the settings of a my-PV device")
+                return
+            await asyncio.sleep(1)
+
+        raise HomeAssistantError(
+            "The E3DC did not take over the settings of the my-PV device"
+        )
+
+    async def async_boost_mypv_device(self, serial: str, seconds: int) -> None:
+        """Let a my-PV device heat with full power, zero seconds stop the boost."""
+        _LOGGER.debug("Setting the boost of a my-PV device to %s seconds", seconds)
+
+        await self.hass.async_add_executor_job(
+            self.proxy.boost_mypv_device, serial, seconds
+        )
+        await self._load_and_process_mypv()
+        self.async_update_listeners()
+
+    async def async_send_telegram(self, request: RscpItem) -> RscpItem:
+        """Send any RSCP request and return the answer."""
+        return await self.hass.async_add_executor_job(
+            self.proxy.send_telegram, request
+        )
